@@ -11,140 +11,212 @@ const paths={
 const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none">${k==='linkedin'?'<rect x="2" y="2" width="20" height="20" rx="2" fill="currentColor" stroke="none"/><path stroke="white" stroke-width="2.35" stroke-linecap="butt" d="M7 10v8M7 6v2M11 10v8M11 14q0-3.2 3.3-3.2 3 0 3 3.2v4"/>':`<path d="${paths[k]}"/>`}</svg>`;
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const clean=str=>str.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
-let {categories,projects}=window.portfolio;
-function setProfile(data){
-  const {about:a,style:t}=data;
-  const q=sel=>document.querySelector(sel);
-  q('.brand span').textContent=a.name;
-  q('.base span').textContent='© '+a.name;
-  renderHome(a);
-  q('.reach a').textContent=a.email;
-  document.querySelectorAll('.reach a:first-child,.actions a:last-child').forEach(el=>el.href='mailto:'+a.email);
-  document.querySelectorAll('.reach a:last-child,.actions a:nth-child(2)').forEach(el=>{
-    el.hidden=!/^https:\/\//i.test(a.linkedin);if(!el.hidden)el.href=a.linkedin;
-  });
-  const root=document.documentElement.style;
-  root.setProperty('--blue',t.color);root.setProperty('--columns',t.columns);
-  root.setProperty('--radius',t.radius+'px');
-  q('.hero').classList.toggle('center',t.align==='center');
-  paintType(q('.brand span'),a.formats?.name);
-  paintType(q('.reach a'),a.formats?.email);
-}
-const actionsMarkup=document.querySelector('.actions').outerHTML;
-const pic=([file,alt],lazy=true)=>`<img src="assets/${clean(file)}" alt="${clean(alt)}" ${lazy?'loading="lazy"':''}>`;
+
+const {projects,collections,masthead,about,upcoming,style:theme}=window.portfolio;
+const all={id:'projects',title:'All Projects',projects:projects.map(p=>p.id)};
+const categories=[all,...collections];
+const findProject=id=>projects.find(p=>p.id===id);
+const findCollection=id=>categories.find(c=>c.id===id)||all;
+const photoURL=file=>'assets/'+clean(file);
+const pic=([file,alt,w,h],lazy=true)=>`<img ${w&&h?`width="${w}" height="${h}"`:''} src="${photoURL(file)}" alt="${clean(alt)}" ${lazy?'loading="lazy"':''}>`;
 const zoomBtn=(i,title)=>`<button class="enlarge" data-image="${i}" aria-label="Enlarge ${clean(title)}">${icon('expand')}</button>`;
 const external=([title,url])=>`<a class="external" target="_blank" rel="noopener" href="${clean(/^https?:\/\//i.test(url)?url:'#')}">${clean(title)} ${icon('diagonal')}</a>`;
-function rowsHTML(page,render){
-  const {rows,items}=pageBlocks(page);
-  return rows.map(row=>`<div class="layout-row ${row.length===2?'duo':''}">${row.map(id=>{
-    const part=items.get(id);
-    return `<div class="unit kind-${part.kind}" data-part="${clean(id)}">${render(part)}</div>`;
-  }).join('')}</div>`).join('');
-}
+const root=document.documentElement.style;
+root.setProperty('--blue',theme.color);
+root.setProperty('--columns',theme.columns);
+root.setProperty('--radius',theme.radius+'px');
+$('headline').innerHTML=clean(masthead.heading).replace(/overall system performance\.$/,'<span>$&</span>');
+$('introduction').textContent=masthead.intro;
+document.querySelector('.brand span').textContent=about.name;
+document.querySelector('.base span').textContent='© '+about.name;
+document.querySelector('.reach a span').textContent=about.email;
+document.querySelectorAll('[data-email]').forEach(a=>a.href='mailto:'+about.email);
+document.querySelectorAll('[data-linkedin]').forEach(a=>a.href=about.linkedin);
+
+const actionsMarkup=document.querySelector('.actions').outerHTML;
 function textHTML(b){
   const value=clean(b.object[b.key]||'');
   if(b.kind==='heading')return `<h1>${value.replace(/\.$/,'<span>.</span>')}</h1>`;
   if(b.kind==='title')return `<h2>${value}</h2>`;
+  if(b.kind==='subtitle')return `<h3>${value}</h3>`;
+  if(b.kind==='byline')return `<div class="byline">${value}</div>`;
   if(b.kind==='tag')return `<div class="eyebrow">${value}</div>`;
   return `<p>${value}</p>`;
 }
-function renderHome(a){
+function rowHTML(row,items,render){
+  return `<div class="layout-row ${row.length===2?'duo':''}">${row.map(id=>{
+    const part=items.get(id);
+    return `<div class="unit kind-${part.kind}" data-part="${clean(id)}">${render(part)}</div>`;
+  }).join('')}</div>`;
+}
+function renderAbout(a){
   const hero=$('about');
-  const html=rowsHTML(a,b=>{
+  const {rows,items}=pageBlocks(a);
+  const html=rows.map(row=>rowHTML(row,items,b=>{
     if(b.kind==='actions')return actionsMarkup;
-    if(b.kind==='portrait')return `<img class="portrait" src="assets/${clean(a.portrait[0])}" alt="${clean(a.portrait[1])}">`;
+    if(b.kind==='portrait')return `<img class="portrait" src="${photoURL(a.portrait[0])}" alt="${clean(a.portrait[1])}">`;
     if(b.kind==='photo')return `<figure>${pic(b.object)}<figcaption>${clean(b.object[1])}</figcaption></figure>`;
     return textHTML(b);
-  });
-  hero.innerHTML=`<div class="bio">${html}</div>`;
-  const side=a.portraitPlacement||(!a.layout?'right':'inline');
-  const split=!!a.portrait[0]&&['left','right'].includes(side);
-  hero.classList.toggle('with-portrait',split);
-  hero.classList.toggle('portrait-right',split&&side==='right');
-  if(split){
-    const bio=hero.querySelector('.bio'),photo=bio.querySelector('.kind-portrait');
-    const text=document.createElement('div'),pane=document.createElement('div');
-    text.className='intro-copy';pane.className='portrait-pane';
-    pane.append(photo);
-    for(const row of [...bio.children]){
-      if(!a.tag?.trim())row.querySelector('.kind-tag')?.remove();
-      if(!row.childElementCount)continue;
-      row.classList.toggle('duo',row.childElementCount===2);
-      text.append(row);
-    }
-    bio.replaceChildren(pane,text);
+  })).join('');
+  hero.innerHTML=`<div class="bio"><div class="intro-copy">${html}</div></div>`;
+  if(a.portrait[0]&&['left','right'].includes(a.portraitPlacement)){
+    const portrait=hero.querySelector('.kind-portrait');
+    const row=portrait.parentNode;
+    hero.querySelector('.bio').prepend(portrait);
+    if(!row.childElementCount)row.remove();
+    hero.classList.add('with-portrait');
+    hero.classList.toggle('portrait-right',a.portraitPlacement==='right');
   }
   hero.querySelectorAll('.unit').forEach(box=>paintUnit(box,a.formats?.[box.dataset.part]));
 }
-setProfile(window.portfolio);
-let filter='All', currentProject, visibleProjects, photos, index=0;
-$('filters').innerHTML=categories.map(name=>`<button data-category="${name}">${name}</button>`).join('');
-function showFilter(name){
-  filter=name;
-  for(const el of $('filters').children) el.setAttribute('aria-pressed',el.dataset.category===filter);
-  visibleProjects=projects.filter(p=>filter==='All'||p.category===filter);
-  photos=visibleProjects.map(p=>p.cover);
-  $('grid').innerHTML=visibleProjects.map((p,i)=>`
+
+$('filters').innerHTML=categories.filter(c=>!c.hidden).map(c=>
+  `<a href="#${c.id}">${clean(c.title)}</a>`
+).join('')+'<a href="#about">About</a>';
+if(upcoming)$('upcoming').innerHTML=`<div><h3>${clean(upcoming.title)}</h3><p>${clean(upcoming.role)}</p></div><span>Write-up in progress</span>`;
+
+let photos=[], index=0, currentProject, collection=all;
+const projectLink=(p,group)=>`#project/${p.id}${group===all?'':'?from='+group.id}`;
+function showGrid(group){
+  const selected=group.projects.map(findProject).filter(Boolean);
+  photos=selected.map(p=>p.cover);
+  $('projectsTitle').textContent=group.title;
+  $('grid').innerHTML=selected.map((p,i)=>`
     <article class="card" data-project="${p.id}" style="--i:${i}">
-      <a href="#project/${p.id}" aria-label="${clean(p.title)}. ${clean(p.summary)}">
-        <div class="thumb">${pic(p.cover,i>2)}<div class="overlay"><p>${clean(p.summary)}</p><span>View project ${icon('right')}</span></div></div>
-        <div class="card-title"><h3>${clean(p.title)}</h3>${icon('diagonal')}</div>
+      <a href="${projectLink(p,group)}" aria-label="${clean(p.title)}. ${clean(p.label)}. ${clean(p.summary)}">
+        <div class="thumb">${pic([p.thumbnail||p.cover[0],p.cover[1]],i>2)}
+          <div class="overlay"><p>${clean(p.summary)}</p><span>View project ${icon('right')}</span></div>
+        </div>
+        <div class="card-title"><h3>${clean(p.title)}</h3><span class="year">${p.year||''} ${icon('diagonal')}</span></div>
         <div class="label">${clean(p.label)}</div>
         <p class="touch-summary" aria-hidden="true">${clean(p.summary)}</p>
-      </a>${zoomBtn(i,p.title)}
-    </article>`).join('')||`<div class="empty"><h3>${name} projects</h3><p>No projects in this category yet.</p><button class="external" data-category="All">Show all projects ${icon('right')}</button></div>`;
-  $('grid').querySelectorAll('.card').forEach((card,i)=>paintCard(card,visibleProjects[i]));
-  $('grid').dispatchEvent(new Event('cardsready'));
-  $('resultCount').textContent=`${visibleProjects.length} projects shown in ${filter}`;
+      </a>
+      ${zoomBtn(i,p.title)}
+    </article>`).join('');
+  $('grid').querySelectorAll('.card').forEach((card,i)=>paintCard(card,selected[i]));
+  $('upcoming').hidden=!upcoming||group!==all;
+  $('resultCount').textContent=`${group.title}, ${selected.length} projects`;
 }
-function detail(p){
+
+function projectBlock(b){
+  if(b.kind==='photo'){
+    const photo=b.object,n=photos.push(photo)-1;
+    return `<figure><button class="photo" data-image="${n}" aria-label="Enlarge image. ${clean(photo[1])}">${pic(photo,n>0)}<span>${icon('expand')}</span></button><figcaption>${clean(photo[1])}</figcaption></figure>`;
+  }
+  if(b.kind==='link')return external(b.object);
+  if(b.kind==='video'){
+    const {video,poster,videoTitle,width,height}=b.object;
+    return `<figure><video controls playsinline preload="none" aria-label="${clean(videoTitle)}" width="${width}" height="${height}" poster="${photoURL(poster)}" src="${photoURL(video)}"></video>
+      <figcaption>${clean(videoTitle)} · <a href="${photoURL(video)}">Open video</a></figcaption></figure>`;
+  }
+  if(b.kind==='facts')return `<dl>${b.object.facts.map(([term,desc])=>
+    `<div><dt>${clean(term)}</dt><dd>${clean(desc)}</dd></div>`).join('')}</dl>`;
+  return textHTML(b);
+}
+
+function detail(p,group){
   photos=[];
-  const sections=rowsHTML(p,b=>{
-    if(b.kind==='photo'){
-      const photo=b.object,n=photos.push(photo)-1;
-      return `<figure><button class="photo" data-image="${n}" aria-label="Enlarge image. ${clean(photo[1])}">${pic(photo,n>0)}<span>${icon('expand')}</span></button><figcaption>${clean(photo[1])}</figcaption></figure>`;
-    }
-    if(b.kind==='link')return external(b.object);
-    if(b.kind==='video')return `<iframe loading="lazy" title="${clean(b.object.videoTitle)}" allowfullscreen src="https://www-ccv.adobe.io/v1/player/ccv/${clean(b.object.video)}/embed?bgcolor=%23191919&lazyLoading=true&api_key=BehancePro2View"></iframe>${external(['Watch on Adobe Portfolio','https://andrew-chen.myportfolio.com/'+p.id])}`;
-    return textHTML(b);
-  });
-  const pool=visibleProjects.includes(p)&&visibleProjects.length>1?visibleProjects:projects;
+  const {items,rows}=pageBlocks(p);
+  const blocks=[];
+  // Keep adjacent text and figures together, even if a section is reordered.
+  for(const row of rows){
+    const section=items.get(row[0]).section;
+    if(!blocks.length||blocks.at(-1).section!==section)blocks.push({section,rows:[]});
+    blocks.at(-1).rows.push(row);
+  }
+  const headings=[];
+  const body=blocks.map(block=>{
+    const s=p.sections[block.section];
+    const side=s?.alongside&&!p.layout;
+    const contents=block.rows.map(row=>rowHTML(row,items,projectBlock));
+    const image=side?contents.pop():'';
+    if(s?.title)headings.push([block.section,s.short||s.title]);
+    return `<div class="part${side?' alongside':''}${!s?' opening':''}" data-section="${block.section??'header'}">
+      <div class="copy">${contents.join('')}</div>${image}</div>`;
+  }).join('');
+  const pool=group.projects.map(findProject).filter(Boolean);
   const next=pool[(pool.indexOf(p)+1)%pool.length];
-  $('detail').innerHTML=`<a class="back" href="#projects">${icon('left')} Back to projects</a>
-    <div class="story">${sections}</div>
-    <div class="more"><a href="#projects">${icon('left')} Projects</a><a href="#project/${next.id}">${clean(next.title)} ${icon('right')}</a></div>`;
+  const base=projectLink(p,group);
+  const contents=headings.length>4?`<aside class="contents">
+    <details open><summary>On this page</summary>${headings.map(([n,title])=>`<a href="${base}${base.includes('?')?'&':'?'}section=${n}">${clean(title)}</a>`).join('')}</details>
+    </aside>`:'';
+  $('detail').innerHTML=`<a class="back" href="#${group.id}">${icon('left')} ${clean(group.title)}</a>
+    <div class="study">${contents}<div class="story">${body}</div></div>
+    <div class="more"><a href="#${group.id}">${icon('left')} ${clean(group.title)}</a>
+      <a href="${projectLink(next,group)}"><span><small>Next project</small>${clean(next.title)}</span> ${icon('right')}</a></div>
+    <section class="related"><h2>More projects</h2><div>${projects.filter(other=>other!==p&&other!==next).map(other=>
+    `<a href="${projectLink(other,pool.includes(other)?group:all)}">${pic([other.thumbnail,''])}<span>${clean(other.title)}</span></a>`).join('')}</div></section>`;
   $('detail').querySelectorAll('.unit').forEach(box=>paintUnit(box,p.formats?.[box.dataset.part]));
+  const toc=$('detail').querySelector('details');
+  if(toc)toc.open=window.innerWidth>=1180;
 }
 function route(initial=false){
-  const hash=location.hash.slice(1)||'about';
-  if(hash==='contact'||hash==='top'){
-    (hash==='top'?document.body:$('contact')).scrollIntoView();
-    return;
-  }
-  const p=projects.find(p=>'project/'+p.id===hash);
-  const changed=currentProject!==p;
-  currentProject=p;
-  $('home').hidden=!!p;
+  const [path,query]=(location.hash.slice(1)||'home').split('?');
+  const params=new URLSearchParams(query);
+  const p=projects.find(p=>'project/'+p.id===path);
+  const profile=path==='about';
+  const group=findCollection(p?params.get('from'):path);
+  const selected=p&&!group.projects.includes(p.id)?all:group;
+  const changed=p!==currentProject||collection!==selected;
+  $('home').hidden=!!p||profile;
+  $('about').hidden=!profile;
   $('detail').hidden=!p;
-  const profile=window.portfolio.about;
-  document.title=p?p.title+' — '+profile.name:[profile.name,profile.tag].filter(Boolean).join(' — ');
-  if(p) detail(p);
-  else if(changed){$('detail').replaceChildren();showFilter(filter);}
-  if(changed) $('main').focus({preventScroll:true});
-  const target=hash==='projects'?$('projects'):document.body;
+  const title=p?p.title:profile?'About':selected!==all?selected.title:'';
+  document.title=title?title+' — '+about.name:about.name+' — Mechanical Engineering';
+  for(const link of $('filters').children){
+    if(link.hash==='#'+(profile?'about':selected.id))link.setAttribute('aria-current',p?'location':'page');
+    else link.removeAttribute('aria-current');
+  }
+  if(p){
+    if(changed)detail(p,selected);
+  }else{
+    $('detail').replaceChildren();
+    if(profile){
+      $('grid').replaceChildren();
+      if(!$('about').querySelector('.bio'))renderAbout(about);
+    }
+    if(!profile&&(initial||changed||!$('grid').children.length))showGrid(selected);
+  }
+  currentProject=p;
+  collection=selected;
+  const section=params.get('section');
+  const part=p&&section!==null&&/^\d+$/.test(section)?$('detail').querySelector(`[data-section="${section}"]`):null;
+  for(const a of $('detail').querySelectorAll('.contents a')){
+    if(a.hash===location.hash)a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  }
+  const upcomingPage=upcoming&&(path===upcoming.id||path==='project/'+upcoming.id);
+  const target=part||(path==='contact'?$('contact'):upcomingPage?$('upcoming'):categories.some(c=>c.id===path)?$('projects'):$('main'));
+  if(part&&window.innerWidth<1180)$('detail').querySelector('details')?.removeAttribute('open');
+  if(!initial){
+    const focus=part?.querySelector('h2')||(target===$('projects')?target:$('main'));
+    focus.tabIndex=-1;
+    focus.focus({preventScroll:true});
+  }
   target.scrollIntoView({behavior:initial||changed?'instant':'auto'});
 }
-showFilter('All');
-route(true);
+
 window.addEventListener('hashchange',()=>{if($('viewer').open)closeViewer();route();});
 document.addEventListener('click',e=>{
   const link=e.target.closest('a');
-  if(link&&link.getAttribute('href')===location.hash){e.preventDefault();route();}
-  const category=e.target.closest('[data-category]');
-  if(category){showFilter(category.dataset.category);if(!category.isConnected)$('filters').firstElementChild.focus({preventScroll:true});}
+  if(link&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+    const href=link.getAttribute('href');
+    if(href==='#top'||href==='#main'){
+      e.preventDefault();
+      const target=href==='#top'?document.querySelector('.brand'):$('main');
+      target.focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:'auto'});
+    }else if(href===location.hash){e.preventDefault();route();}
+  }
   const picture=e.target.closest('[data-image]');
-  if(picture){openImage(+picture.dataset.image);$('viewer').showModal();$('close').focus();}
+  if(picture){
+    $('viewer').showModal();
+    openImage(+picture.dataset.image);
+    $('close').focus();
+  }
 });
+route(true);
+
 // The viewer uses the original local asset, independent of project navigation.
 const viewer=$('viewer'),stage=$('stage'),big=$('big');
 function zoom(on,x=.5,y=.5){
@@ -197,17 +269,3 @@ stage.addEventListener('touchend',e=>{
   if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)openImage(index-Math.sign(dx));
   touch=null;
 });
-
-if(window.parent!==window) window.renderDraft=(data,id)=>{
-  window.portfolio=data;
-  projects=data.projects;
-  setProfile(data);
-  if(!id || !id.startsWith('project/')){
-    currentProject=null;
-    $('home').hidden=false;$('detail').hidden=true;
-    showFilter(filter);
-  }else{
-    const project=projects.find(p=>'project/'+p.id===id);
-    if(project){currentProject=project;$('home').hidden=true;$('detail').hidden=false;visibleProjects=projects;detail(project);}
-  }
-};

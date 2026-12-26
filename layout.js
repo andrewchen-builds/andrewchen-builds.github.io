@@ -16,12 +16,15 @@ function pageBlocks(page) {
     add('role','tag',page,'role');
     add('heading','heading',page,'heading');
     add('cover','photo',page.cover,1);
-    add('intro','intro',page,'intro');
+    if(page.intro)add('intro','intro',page,'intro');
     page.sections.forEach((s,i)=>{
       const prefix=s.uid||('s'+i);
       const meta={section:i};
       if(s.title!==undefined)add(prefix+'-title','title',s,'title',meta);
+      if(s.subtitle)add(prefix+'-subtitle','subtitle',s,'subtitle',meta);
+      if(s.byline)add(prefix+'-byline','byline',s,'byline',meta);
       (s.text||[]).forEach((text,j)=>add(prefix+'-p'+j,'paragraph',s.text,j,meta));
+      if(s.facts)add(prefix+'-facts','facts',s,'facts',meta);
       (s.photos||[]).forEach((photo,j)=>{
         const key=item(prefix+'-f'+j,'photo',photo,1,meta);
         if(j%2)rows.at(-1).push(key);else rows.push([key]);
@@ -102,7 +105,7 @@ function paintBox(box,fmt={}){
 }
 function paintUnit(box,fmt={}){
   paintBox(box,fmt);
-  paintType(box.querySelector('h1,h2,p,.eyebrow,figcaption,.external'),fmt);
+  paintType(box.querySelector('h1,h2,h3,p,.eyebrow,figcaption,.external'),fmt);
 }
 function paintCard(card,p){
   const formats=p.formats||{};
