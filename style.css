@@ -30,10 +30,10 @@ h3{font-size:clamp(19px,1.55vw,24px);font-weight:650;letter-spacing:-.033em}
 header{position:sticky;top:0;z-index:10;background:#fffffff5;backdrop-filter:blur(16px);box-shadow:0 1px 0 #16284a12}
 .bar{position:relative;display:grid;justify-items:center;align-items:center;grid-template-rows:1fr 48px;height:var(--bar)}
 .brand{font-size:29px;font-weight:730;letter-spacing:-1.35px;line-height:1.2;margin-top:10px}
-.brand:after{content:".";color:var(--blue)}
 .social{position:absolute;right:0;top:14px;gap:1px}
 .social a{width:40px;height:44px;justify-content:center;color:#384964;font-size:17px}
 .social a:hover{color:var(--blue);transform:translateY(-2px)}
+.social a.resume{width:auto;gap:4px;padding:0 8px;font-size:15px;font-weight:550}
 #filters{display:flex;justify-content:center;gap:clamp(24px,3.5vw,56px);height:100%}
 #filters a{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15.5px;line-height:1.2;letter-spacing:-.02em;font-weight:550;padding-bottom:5px;color:#42526a}
 #filters a:after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:currentColor;transform:scaleX(0);transition:transform .23s}
@@ -46,9 +46,6 @@ header{position:sticky;top:0;z-index:10;background:#fffffff5;backdrop-filter:blu
 .statement p{margin:18px auto 0;max-width:790px;font-size:clamp(19px,1.72vw,24px);letter-spacing:-.019em;line-height:1.31;color:var(--text);text-wrap:balance}
 .down{width:46px;height:44px;justify-content:center;color:var(--blue);margin:17px auto 0;font-size:21px}
 .down:hover{transform:translateY(4px)}
-#lift,#arm{position:absolute;top:48%;transform:translateY(-50%);width:clamp(0px,calc(50% - 443px),237px);color:#4473c5;pointer-events:none}
-#lift{right:calc(50% + 426px)}
-#arm{left:calc(50% + 426px)}
 
 /* Gallery */
 .projects{padding:40px 0 78px;min-height:calc(100svh - var(--bar))}
@@ -188,9 +185,6 @@ dd{color:#345}
 }
 @media(max-width:1080px){
   .masthead{padding-bottom:10px}
-  #lift,#arm{display:block;top:auto;bottom:8px;transform:none;width:74px}
-  #lift{right:calc(50% + 56px)}
-  #arm{left:calc(50% + 56px)}
   .down{margin:18px auto 13px}
   .statement{max-width:760px}
   .statement p{max-width:690px}
@@ -259,6 +253,8 @@ dd{color:#345}
   .more small{font-size:10px}
 }
 @media(max-width:540px){
+  .brand{justify-self:start;margin-left:2%}
+  .social a.resume{font-size:14px;padding:0 4px}
   #grid{grid-template-columns:1fr}
   .card-title{margin:15px 0 5px}
   h3{font-size:21px}
@@ -275,6 +271,7 @@ dd{color:#345}
   .primary{padding:12px 10px;gap:5px}
   .social a{width:32px}
   .brand{font-size:22px}
+  .social a.resume{padding:0 2px;gap:2px}
   .label{font-size:13px}
   .base{font-size:13px}
 }

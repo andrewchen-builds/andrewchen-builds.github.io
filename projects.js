@@ -667,11 +667,11 @@ window.portfolio = {
   },
   "about": {
     "name": "Andrew Chen",
-    "heading": "Hi, I’m Andrew.",
+    "heading": "Hi, I’m Andrew!",
     "tag": "",
-    "bio": "I’m a third-year mechanical engineering student at MIT.\n\nI enjoy working with teams to solve problems that matter to people. So far, that’s led me to projects in robotic manipulation, manufacturing, autonomous boats, motorsports, and sustainability.",
+    "bio": "I’m in my 3rd year of studying mechanical engineering at MIT. I enjoy solving problems that improve quality of living and figuring out how to ensure these solutions hold up. These can be anything from experimenting with lifestyle habits to working out the details of a technical project to meet design specifications. So far, that's led me through individual and team projects exploring the challenges of robotic manipulation, manufacturing, autonomous boats, and motorsports.\n\nThis past summer, I worked with my NASA LunaRecycle competition team to successfully deliver and demonstrate the physical prototype of our proposed lunar recycling and manufacturing solution. I designed the hardware and processes to enable a commercial desktop injection molder to take in recycled plastic as feedstock and output filament that we were able to print parts with on a 3D printer.",
     "email": "Andrew8@mit.edu",
-    "linkedin": "https://www.linkedin.com/in/andrewch3n/",
+    "linkedin": "https://www.linkedin.com/in/andrewchen-meche/",
     "portrait": [
       "photo-4c734a108a7ad6c6bb3a323d.jpg",
       "Andrew Chen"

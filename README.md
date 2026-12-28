@@ -8,7 +8,7 @@ The site runs directly from [GitHub Pages](https://andrewchen-builds.github.io/)
 - Each project needs a stable `id`, a title, visible skill `label`, a short hover summary, a cover, and sections. Add its ID to each applicable collection. The Classes collection remains accessible by direct link.
 - Store public media in [assets](assets/). Photos use `[filename, caption, width, height]` with dimensions in pixels. Gallery thumbnails use a separate 4:3 crop in `assets/covers`. Videos use an MP4, a poster, a descriptive title, and intrinsic width and height.
 - Section fields include `title`, `subtitle`, `byline`, `text`, `facts`, `photos`, `link`, and `video`. Set `alongside` on a section with a single photo to pair the photo with the text on wide screens. Long stories get a table of contents. Use `short` to customize its labels.
-- [layout.js](layout.js) builds the editable rows. [site.js](site.js) renders them and handles navigation, filtering, and the image viewer. [style.css](style.css) controls type, spacing, and responsive layouts. [mechanisms.js](mechanisms.js) draws the interactive header illustrations.
+- [layout.js](layout.js) builds the editable rows. [site.js](site.js) renders them and handles navigation, filtering, and the image viewer. [style.css](style.css) controls type, spacing, and responsive layouts.
 - The title-only project is listed under `upcoming`. When its write-up is ready, add a complete project, update the matching directory redirect, and remove the upcoming entry. Keep drafts and source notes outside this public repository.
 
 ## Links and checks

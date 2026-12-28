@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
 const paths={
+  document:'M5 2h9l5 5v15H5ZM14 2v6h5M8.5 12h7m-7 4h7',
   diagonal:'M5 19 19 5M6 5h13v13',down:'M12 3v18m-7-7 7 7 7-7',up:'M12 21V3m-7 7 7-7 7 7',
   right:'M3 12h18m-7-7 7 7-7 7',left:'M21 12H3m7-7-7 7 7 7',
   mail:'M3 4.5h18q1 0 1 1v13q0 1-1 1H3q-1 0-1-1v-13q0-1 1-1ZM2 6l10 8L22 6',
